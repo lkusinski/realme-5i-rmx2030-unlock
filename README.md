@@ -27,7 +27,7 @@ this is a from-scratch exploit chain — see [docs/WRITEUP.md](docs/WRITEUP.md).
 | Device | realme 5i RMX2030 (`r5x`), SM6125, A-only |
 | Starting firmware | `RMX2030EX_11_C.73` (Android 10, realme UI 1.0) |
 | Bootloader | unlocked (`verifiedbootstate=orange`, `flash.locked=0`, `vbmeta.device_state=unlocked`) |
-| ROM | crDroid 12.12 / Android 16 (`BP4A.251205.006`, SPL 2026-09-01) |
+| ROM | crDroid **12.14** / Android 16 (`v12.14-20261119`, SPL 2026-11-01; in-place update from 12.12) |
 | GApps | NikGapps crDroid official arm64 Android 16 (incl. Android Auto) |
 | Root | Magisk 31.1 (`su` works, `u:r:magisk:s0`) |
 | Fastboot | still refused by OPPO gate (`fastboot_unlock_verify`), not used |
@@ -67,7 +67,9 @@ sideloaded through crDroid recovery is used to install Magisk.
    sideload it in crDroid recovery.
 
 Full details, addresses, table layouts and dead ends are in
-[docs/WRITEUP.md](docs/WRITEUP.md).
+[docs/WRITEUP.md](docs/WRITEUP.md). An in-place update from 12.12 to 12.14
+(keeping data, GApps, Tailscale and root) is described in
+[docs/CRDROID.md](docs/CRDROID.md#updating-1212-greater-than-1214-in-place).
 
 ## Repository layout
 

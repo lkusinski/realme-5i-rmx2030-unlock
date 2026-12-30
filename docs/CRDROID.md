@@ -201,3 +201,43 @@ package) and your partition backups. There is no fastboot on this phone; to
 return to stock you would flash a signed stock ROM through realme's recovery
 (or EDL/QFIL as the last resort) — do not wipe the QSEE storage table without
 a plan.
+
+## Updating 12.12 > 12.14 in place (tested 2026-12-30)
+
+Tested from `crDroidAndroid-16.0-20260914-r5x-v12.12.zip` to
+`crDroidAndroid-16.0-20261119-r5x-v12.14.zip` (SPL 2026-09-01 -> 2026-11-01).
+`/data` is kept: Google account, GApps, Tailscale login/VPN and Magisk policy
+survive; root is kept by patching `boot.img` inside the ROM zip before flashing.
+
+1. Download ROM 12.14 + `20261119-recovery.img` (verify `unzip -t`/SHA-256).
+2. Extract `boot.img` from the 12.14 ROM zip and patch it in the Magisk app
+   (`Install -> Select and Patch a File`), like in section 4 above.
+3. Replace `boot.img` inside the ROM zip (raw zip record surgery; keeps
+   `metadata:69:349,metadata.pb:486:275` property-file offsets valid and
+   handles data-descriptor entries):
+   ```bash
+   python3 tools/scripts/patch_rom_zip.py crDroid-12.14.zip patched_boot.img crDroid-12.14-magisk.zip
+   ```
+   `zipfile.testzip()` should return None and the `boot.img` entry SHA-256 must
+   match the patched image. Recovery here did not enforce whole-file signature
+   verification for manual sideload, so a modified zip works (same reason
+   NikGapps and the custom Magisk zip worked).
+4. Update recovery with root (`su -c dd`) from `20261119-recovery.img` (optional
+   but recommended) and reboot to recovery.
+5. Recovery -> Apply update -> Apply from ADB -> `adb sideload
+   crDroid...12.14-magisk.zip` -> status 0 -> Reboot system now. No factory reset.
+6. Verify after boot: `ro.crdroid.build.version=12.14`,
+   `ro.build.version.security_patch=2026-11-01`, `su -c id` still root, GApps and
+   account present.
+
+Notes from the tested update:
+
+- **Do not try the `/cache/recovery/command` + `--update_package=/data/local/tmp/...`
+  shortcut**: crDroid recovery cannot mount FBE `/data` (`Failed to mount /data:
+  File exists`), so automatic install from `/data` aborts; sideload is required.
+- **Wi-Fi may need reconnecting**: the OTA update cleared the saved Wi-Fi network
+  list (`WifiConfigStore.xml` had an empty `NetworkList`). After boot reconnect to
+  Wi-Fi (e.g. `cmd wifi connect-network <SSID> wpa2 <pass>` as root) and Tailscale
+  with always-on VPN reconnects (`tun*` gets the tailnet IP).
+- Lock-screen settings, Magisk shell grant and Tailscale's always-on VPN survive
+  the dirty flash.

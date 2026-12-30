@@ -78,8 +78,10 @@ an fd open so QSEECom does not unload the TA).
 - `setup_rootd2_cmd.sh` — second root daemon bound to `/dev/rcmd2`/`/dev/rout2`
   (useful when the first daemon is busy).
 - `ui.py` — `uiautomator dump` + `input tap/swipe/text/key` automation helper.
-- `make_magisk_boot_zip.py` — builds the edify sideload zip from a crDroid ROM
+- `make_magisk_boot_zip.py` — builds a small edify sideload zip from a crDroid ROM
   zip plus Magisk-patched `boot.img`.
+- `patch_rom_zip.py` — replaces `boot.img` inside a crDroid OTA zip by copying
+  raw zip records (used for the 12.12 -> 12.14 in-place update with root).
 
 ## reference/
 
